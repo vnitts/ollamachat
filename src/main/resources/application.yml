@@ -1,0 +1,7 @@
+server:
+  port: 8081
+
+app:
+  ollama:
+    url: http://localhost:11434
+    model: docker.io/ai/llama3.2:1B-F16
