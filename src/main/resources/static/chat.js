@@ -3,8 +3,10 @@ const chatDiv = document.getElementById('chat');
 const messageEl = document.getElementById('message');
 const sendBtn = document.getElementById('send-btn');
 const themeToggle = document.getElementById('theme-toggle');
+const clearChatBtn = document.getElementById('clear-chat-btn');
 const themeLabel = themeToggle.querySelector('.theme-label');
 const themeIcon = themeToggle.querySelector('.theme-icon');
+let chatGeneration = 0;
 
 const themeOrder = ['system', 'light', 'dark'];
 
@@ -64,6 +66,12 @@ function hideTypingIndicator() {
   if (typing) typing.remove();
 }
 
+function clearChat() {
+  chatGeneration++;
+  chatDiv.replaceChildren();
+  hideTypingIndicator();
+}
+
 function addWelcomeMessage() {
   appendMessage('bot', 'Hi! I\'m your Ollama-powered assistant. Ask me anything.');
 }
@@ -78,16 +86,29 @@ messageEl.addEventListener('input', () => {
   messageEl.style.height = `${Math.min(messageEl.scrollHeight, 180)}px`;
 });
 
+clearChatBtn.addEventListener('click', clearChat);
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = messageEl.value.trim();
-  if (!msg || sendBtn.disabled) return;
+  if (!msg) return;
+
+  if (/\bclear\s+context\b/i.test(msg)) {
+    clearChat();
+    messageEl.value = '';
+    messageEl.style.height = 'auto';
+    messageEl.focus();
+    return;
+  }
+
+  if (sendBtn.disabled) return;
 
   appendMessage('user', msg);
   messageEl.value = '';
   messageEl.style.height = 'auto';
   setSubmitting(true);
   showTypingIndicator();
+  const requestGeneration = chatGeneration;
 
   try {
     const res = await fetch('/api/chat', {
@@ -103,9 +124,11 @@ form.addEventListener('submit', async (e) => {
 
     const data = await res.json();
     hideTypingIndicator();
+    if (requestGeneration !== chatGeneration) return;
     appendMessage('bot', data.reply || '(no reply)');
   } catch (err) {
     hideTypingIndicator();
+    if (requestGeneration !== chatGeneration) return;
     appendMessage('bot', 'Error: ' + (err.message || 'Unknown error'));
   } finally {
     setSubmitting(false);
