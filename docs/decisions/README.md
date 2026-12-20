@@ -14,3 +14,4 @@ This directory records significant implementation decisions for the Ollama chat 
 | [ADR-0008](ADR-0008-startup-ollama-probe.md) | Probe Ollama tags during startup |
 | [ADR-0009](ADR-0009-test-strategy-for-image-workflows.md) | Test image validation and ComfyUI integration |
 | [ADR-0010](ADR-0010-jdk-bounded-response-cache.md) | Use a JDK bounded exact-response cache |
+| [ADR-0011](ADR-0011-local-user-authentication-with-jwt.md) | Use local JSON accounts and stateless JWT authentication |
