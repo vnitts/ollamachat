@@ -4,4 +4,15 @@ server:
 app:
   ollama:
     url: http://localhost:11434
-    model: docker.io/ai/llama3.2:1B-F16
+    model: llama3.2:1b
+    vision-model: llava:7b
+  image-generation:
+    comfyui-url: http://localhost:8188
+    checkpoint: qwen_3_4b.safetensors
+    timeout-seconds: 180
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB

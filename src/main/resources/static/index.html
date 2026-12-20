@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v=5" />
   </head>
   <body>
     <div class="ai-bg">
@@ -37,25 +37,60 @@
       <main class="chat-panel">
         <section class="panel-header">
           <div>
-            <p class="eyebrow">AI assistant</p>
-            <h1>Ask anything</h1>
+            <p id="mode-eyebrow" class="eyebrow">AI assistant</p>
+            <h1 id="mode-title">Ask anything</h1>
           </div>
           <div class="panel-actions">
+            <div class="mode-switch" role="group" aria-label="Choose app mode">
+              <button class="mode-tab is-active" type="button" data-app-mode="chat" aria-pressed="true">Chat</button>
+              <button class="mode-tab" type="button" data-app-mode="image" aria-pressed="false">Create art</button>
+            </div>
             <button id="clear-chat-btn" class="clear-chat-btn" type="button">Clear chat</button>
-            <div class="endpoint-tag">POST /api/chat</div>
+            <div id="endpoint-tag" class="endpoint-tag">POST /api/chat</div>
           </div>
         </section>
 
-        <form id="chat-form" class="composer" autocomplete="off">
-          <label for="message" class="sr-only">Your message</label>
-          <textarea id="message" name="message" rows="1" placeholder="Type your message here..."></textarea>
-          <button id="send-btn" type="submit">Send</button>
-        </form>
+        <div id="chat-view" class="mode-view">
+          <form id="chat-form" class="composer" autocomplete="off">
+            <label for="message" class="sr-only">Your message</label>
+            <textarea id="message" name="message" rows="1" placeholder="Type your message here..."></textarea>
+            <input id="attachment" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" />
+            <label for="attachment" class="attach-button" aria-label="Attach an image" title="Attach an image">📎</label>
+            <button id="send-btn" type="submit">Send</button>
+            <div id="attachment-preview" class="attachment-preview" hidden>
+              <span id="attachment-name"></span>
+              <button id="remove-attachment" class="remove-attachment" type="button" aria-label="Remove attachment">×</button>
+            </div>
+          </form>
+          <div id="chat" class="chat-box" aria-live="polite"></div>
+        </div>
 
-        <div id="chat" class="chat-box" aria-live="polite"></div>
+        <section id="image-view" class="mode-view image-generator" hidden>
+          <div class="generation-modes" role="radiogroup" aria-label="Image task">
+            <label><input type="radio" name="image-mode" value="generate" checked /> Create from a prompt</label>
+            <label><input type="radio" name="image-mode" value="transform" /> Transform a photo</label>
+          </div>
+          <form id="image-form" autocomplete="off">
+            <label for="image-prompt">Describe the image</label>
+            <textarea id="image-prompt" rows="3" maxlength="1000"
+              placeholder="A tiny cottage tucked into a lush, sunlit forest..."></textarea>
+            <div id="transform-upload" class="transform-upload" hidden>
+              <label for="image-attachment">Photo to transform (PNG, JPEG, or WebP; up to 10 MB)</label>
+              <input id="image-attachment" type="file" accept="image/png,image/jpeg,image/webp" />
+              <span id="image-attachment-name" class="muted-text"></span>
+            </div>
+            <button id="image-submit" type="submit">Generate image</button>
+          </form>
+          <p class="art-direction-note">Whimsical, hand-painted fantasy animation with soft watercolor textures.</p>
+          <div id="image-error" class="image-error" role="alert" hidden></div>
+          <div id="image-result" class="image-result" hidden>
+            <img id="generated-image" alt="Generated artwork" />
+            <a id="download-image" class="download-image" download="ollama-chat-art.png">Download image</a>
+          </div>
+        </section>
       </main>
     </div>
 
-    <script src="/chat.js?v=2"></script>
+    <script src="/chat.js?v=5"></script>
   </body>
 </html>
