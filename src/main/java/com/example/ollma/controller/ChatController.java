@@ -9,6 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -44,9 +46,11 @@ public class ChatController {
     }
 
     @PostMapping(path = "/chat", consumes = "application/json", produces = "application/json")
-    public ResponseEntity<ChatResponse> chat(@RequestBody ChatRequest req) throws IOException {
+    public ResponseEntity<ChatResponse> chat(
+            @RequestBody ChatRequest req,
+            @AuthenticationPrincipal Jwt jwt) throws IOException {
         log.info("Entering ChatController.chat with request={}", req);
-        ChatResponse response = service.chat(req);
+        ChatResponse response = service.chat(jwt.getSubject(), req);
         ResponseEntity<ChatResponse> responseEntity = ResponseEntity.ok(response);
         log.info("Exiting ChatController.chat with response={}", responseEntity);
         return responseEntity;
@@ -55,8 +59,9 @@ public class ChatController {
     @PostMapping(path = "/chat", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ChatResponse> chatWithAttachment(
             @RequestParam("message") String message,
-            @RequestParam(value = "file", required = false) MultipartFile file) throws IOException {
-        ChatResponse response = service.chat(new ChatRequest(message), file);
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @AuthenticationPrincipal Jwt jwt) throws IOException {
+        ChatResponse response = service.chat(jwt.getSubject(), new ChatRequest(message), file);
         return ResponseEntity.ok(response);
     }
 

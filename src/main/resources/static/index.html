@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=5" />
+    <link rel="stylesheet" href="/styles.css?v=6" />
   </head>
   <body>
     <div class="ai-bg">
@@ -30,11 +30,33 @@
             <span class="theme-icon">☀️</span>
             <span class="theme-label">Light</span>
           </button>
+          <span id="current-user" class="current-user" hidden></span>
+          <button id="logout-btn" class="clear-chat-btn" type="button" hidden>Log out</button>
           <div class="status-pill"><span class="status-dot"></span>Live</div>
         </div>
       </header>
 
-      <main class="chat-panel">
+      <main id="auth-view" class="chat-panel auth-panel">
+        <form id="auth-form" class="auth-form" autocomplete="on">
+          <div>
+            <p class="eyebrow">Local account</p>
+            <h1 id="auth-title">Sign in</h1>
+          </div>
+          <label for="auth-username">Username
+            <input id="auth-username" name="username" type="text" minlength="3" maxlength="32"
+              autocomplete="username" required />
+          </label>
+          <label for="auth-password">Password
+            <input id="auth-password" name="password" type="password" minlength="8"
+              autocomplete="current-password" required />
+          </label>
+          <p id="auth-error" class="auth-error" role="alert" hidden></p>
+          <button id="auth-submit" type="submit">Sign in</button>
+          <button id="auth-toggle" class="auth-toggle" type="button">Create an account</button>
+        </form>
+      </main>
+
+      <main id="app-view" class="chat-panel" hidden>
         <section class="panel-header">
           <div>
             <p id="mode-eyebrow" class="eyebrow">AI assistant</p>
@@ -91,6 +113,6 @@
       </main>
     </div>
 
-    <script src="/chat.js?v=5"></script>
+    <script src="/chat.js?v=7"></script>
   </body>
 </html>

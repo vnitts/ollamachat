@@ -13,3 +13,4 @@ This directory records significant implementation decisions for the Ollama chat 
 | [ADR-0007](ADR-0007-static-ui-mode-and-theme-state.md) | Use static UI modes and local theme state |
 | [ADR-0008](ADR-0008-startup-ollama-probe.md) | Probe Ollama tags during startup |
 | [ADR-0009](ADR-0009-test-strategy-for-image-workflows.md) | Test image validation and ComfyUI integration |
+| [ADR-0010](ADR-0010-jdk-bounded-response-cache.md) | Use a JDK bounded exact-response cache |

@@ -27,7 +27,19 @@ const generatedImage = document.getElementById('generated-image');
 const downloadImage = document.getElementById('download-image');
 const themeLabel = themeToggle.querySelector('.theme-label');
 const themeIcon = themeToggle.querySelector('.theme-icon');
+const authView = document.getElementById('auth-view');
+const authForm = document.getElementById('auth-form');
+const authTitle = document.getElementById('auth-title');
+const authUsername = document.getElementById('auth-username');
+const authPassword = document.getElementById('auth-password');
+const authError = document.getElementById('auth-error');
+const authSubmit = document.getElementById('auth-submit');
+const authToggle = document.getElementById('auth-toggle');
+const appView = document.getElementById('app-view');
+const currentUser = document.getElementById('current-user');
+const logoutBtn = document.getElementById('logout-btn');
 let chatGeneration = 0;
+let registrationMode = false;
 
 const themeOrder = ['system', 'light', 'dark'];
 
@@ -47,6 +59,88 @@ function applyTheme(theme) {
   themeToggle.setAttribute('aria-label', `Current theme: ${theme}. Click to cycle themes.`);
   localStorage.setItem('ollama-theme', theme);
   return nextTheme;
+}
+
+function showAuthView(message = '') {
+  localStorage.removeItem('ollama-jwt');
+  localStorage.removeItem('ollama-username');
+  clearUserView();
+  authView.hidden = false;
+  appView.hidden = true;
+  currentUser.hidden = true;
+  logoutBtn.hidden = true;
+  setAuthMode(false);
+  authError.textContent = message;
+  authError.hidden = !message;
+}
+
+function showAuthenticatedView(username) {
+  clearUserView();
+  authView.hidden = true;
+  appView.hidden = false;
+  currentUser.textContent = username;
+  currentUser.hidden = false;
+  logoutBtn.hidden = false;
+  authError.hidden = true;
+  setAppMode('chat');
+  addWelcomeMessage();
+}
+
+function clearUserView() {
+  chatGeneration++;
+  chatDiv.replaceChildren();
+  hideTypingIndicator();
+  imageResult.hidden = true;
+  generatedImage.removeAttribute('src');
+  downloadImage.removeAttribute('href');
+  imagePrompt.value = '';
+  imageAttachment.value = '';
+  imageAttachmentName.textContent = '';
+  clearAttachment();
+}
+
+function setAuthMode(registering) {
+  registrationMode = registering;
+  authTitle.textContent = registering ? 'Create account' : 'Sign in';
+  authSubmit.textContent = registering ? 'Create account' : 'Sign in';
+  authToggle.textContent = registering ? 'Already have an account? Sign in' : 'Create an account';
+  authPassword.autocomplete = registering ? 'new-password' : 'current-password';
+  authPassword.value = '';
+  authError.hidden = true;
+  authError.textContent = '';
+}
+
+async function fetchWithAuth(url, options = {}) {
+  const headers = new Headers(options.headers || {});
+  const token = localStorage.getItem('ollama-jwt');
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(url, { ...options, headers });
+  if (response.status === 401) {
+    showAuthView('Your session expired. Sign in again.');
+  }
+  return response;
+}
+
+async function restoreSession() {
+  const token = localStorage.getItem('ollama-jwt');
+  if (!token) {
+    showAuthView();
+    return;
+  }
+  try {
+    const response = await fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!response.ok) {
+      showAuthView('Your session expired. Sign in again.');
+      return;
+    }
+    const identity = await response.json();
+    localStorage.setItem('ollama-username', identity.username);
+    showAuthenticatedView(identity.username);
+  } catch {
+    showAuthView('Unable to verify your session. Sign in again.');
+  }
 }
 
 const savedTheme = localStorage.getItem('ollama-theme') || 'system';
@@ -93,7 +187,7 @@ async function clearChat() {
   hideTypingIndicator();
 
   try {
-    const res = await fetch('/api/chat', {
+    const res = await fetchWithAuth('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: 'clear context' })
@@ -164,6 +258,37 @@ async function responseErrorMessage(response) {
   }
 }
 
+authToggle.addEventListener('click', () => setAuthMode(!registrationMode));
+
+authForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  authError.hidden = true;
+  authSubmit.disabled = true;
+  const endpoint = registrationMode ? '/api/auth/register' : '/api/auth/login';
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: authUsername.value, password: authPassword.value })
+    });
+    if (!response.ok) {
+      throw new Error(await responseErrorMessage(response));
+    }
+    const data = await response.json();
+    localStorage.setItem('ollama-jwt', data.token);
+    localStorage.setItem('ollama-username', data.username);
+    authPassword.value = '';
+    showAuthenticatedView(data.username);
+  } catch (error) {
+    authError.textContent = error.message || 'Authentication failed.';
+    authError.hidden = false;
+  } finally {
+    authSubmit.disabled = false;
+  }
+});
+
+logoutBtn.addEventListener('click', () => showAuthView());
+
 imageForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const prompt = imagePrompt.value.trim();
@@ -195,7 +320,7 @@ imageForm.addEventListener('submit', async (event) => {
   if (file) body.append('file', file);
 
   try {
-    const response = await fetch('/api/images', { method: 'POST', body });
+    const response = await fetchWithAuth('/api/images', { method: 'POST', body });
     if (!response.ok) {
       throw new Error(await responseErrorMessage(response));
     }
@@ -268,7 +393,7 @@ form.addEventListener('submit', async (e) => {
   clearAttachment();
 
   try {
-    const res = await fetch('/api/chat', {
+    const res = await fetchWithAuth('/api/chat', {
       method: 'POST',
       body
     });
@@ -292,4 +417,4 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-addWelcomeMessage();
+restoreSession();

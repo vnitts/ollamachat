@@ -2,10 +2,19 @@ server:
   port: 8081
 
 app:
+  auth:
+    users-file: ${APP_AUTH_USERS_FILE:data/users.json}
+    jwt:
+      secret: ${APP_AUTH_JWT_SECRET:}
+      expiration-seconds: 3600
   ollama:
     url: http://localhost:11434
     model: llama3.2:1b
     vision-model: llava:7b
+    keep-alive: 30m
+    chat-cache:
+      maximum-size: 500
+      ttl-seconds: 1800
   image-generation:
     comfyui-url: http://localhost:8188
     checkpoint: qwen_3_4b.safetensors
